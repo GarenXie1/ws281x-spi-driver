@@ -24,8 +24,19 @@ int main(int argc, char* argv[])
 	const unsigned n_pixels = 1;
 	TWS2812B arr_pixels[n_pixels];
 
-	for(unsigned i = 0; i < n_pixels; i++)
+	for(unsigned i = 0; i < n_pixels; i++){
 		arr_pixels[i].RGB(red, green, blue);
+		#if	SUPPORT_H2018AV
+		fprintf(stdout, "LED(%d): red -> 0x%02x%02x%02x%02x, green -> 0x%02x%02x%02x%02x, blue -> 0x%02x%02x%02x%02x\n", 
+							i, arr_pixels[i].Red().b[0], arr_pixels[i].Red().b[1],
+							arr_pixels[i].Red().b[2], arr_pixels[i].Red().b[3],
+							arr_pixels[i].Green().b[0], arr_pixels[i].Green().b[1],
+							arr_pixels[i].Green().b[2], arr_pixels[i].Green().b[3],
+							arr_pixels[i].Blue().b[0], arr_pixels[i].Blue().b[1],
+							arr_pixels[i].Blue().b[2], arr_pixels[i].Blue().b[3]
+						);
+		#endif
+	}
 
 	// now we send the data to the LEDs:
 	spi_dev_1.SendData(arr_pixels, sizeof(arr_pixels));

@@ -25,14 +25,24 @@ namespace ws281x
 	// then make sure the cabeling between your host and the first LED is as short as possible
 	// if you still cannot make it work, try lowering the voltage of the LEDs to 3.3V - this will reduce brightness, but usually fixes the signaling issues
 
+	#define	SUPPORT_H2018AV	1
+
+	#if SUPPORT_H2018AV
+	static unsigned long HZ_SPI_NEOPIXEL = 3330000;	// this yields 0.3us bit-times on the bus
+	#else
 	static unsigned long HZ_SPI_NEOPIXEL = 2500000;	// this yields 400ns bit-times on the bus
+	#endif
 
 	template<unsigned idx_red, unsigned idx_green, unsigned idx_blue>
 	struct TNeoPixel
 	{
 		struct TColor
 		{
+		#if	SUPPORT_H2018AV
+			uint8_t b[4];
+		#else
 			uint8_t b[3];
+		#endif
 			TColor& operator=(uint8_t);
 			TColor& operator+=(uint8_t);
 			TColor& operator-=(uint8_t);
@@ -108,9 +118,24 @@ namespace ws281x
 	template<unsigned idx_red, unsigned idx_green, unsigned idx_blue>
 	typename TNeoPixel<idx_red, idx_green, idx_blue>::TColor& TNeoPixel<idx_red, idx_green, idx_blue>::TColor::operator=(uint8_t v)
 	{
+	#if	SUPPORT_H2018AV
+	    static const uint8_t ENCODE_TABLE[] = {
+			// 预计算所有2位组合的编码
+			0x88, // "00" → 0b10001000
+			0x8E, // "01" → 0b10001110
+			0xE8, // "10" → 0b11101000
+			0xEE  // "11" → 0b11101110
+		};
+
+		this->b[0] = ENCODE_TABLE[(v >> 6) & 0x03]; // logic bit7+bit6
+		this->b[1] = ENCODE_TABLE[(v >> 4) & 0x03]; // logic bit5+bit4
+		this->b[2] = ENCODE_TABLE[(v >> 2) & 0x03]; // logic bit3+bit2
+		this->b[3] = ENCODE_TABLE[v & 0x03];        // logic bit1+bit0
+	#else
 		this->b[0] = (uint8_t)(0b10010010 | ((v & 0b10000000) >> 1) | ((v & 0b01000000) >> 3) | ((v & 0b00100000) >> 5));
 		this->b[1] = (uint8_t)(0b01001001 | ((v & 0b00010000) << 1) | ((v & 0b00001000) >> 1));
 		this->b[2] = (uint8_t)(0b00100100 | ((v & 0b00000100) << 5) | ((v & 0b00000010) << 3) | ((v & 0b00000001) << 1));
+	#endif
 		return *this;
 	}
 
