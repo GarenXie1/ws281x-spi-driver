@@ -18,10 +18,10 @@ int main(int argc, char* argv[])
 	fprintf(stdout, "red -> 0x%02x, green -> 0x%02x, blue -> 0x%02x\n", red, green, blue);
 
 	// attach an instance of the SPI-driver to the first SPI device on the first bus (0.0)
-	TSPIDriver spi_dev_1("/dev/spidev2.0", HZ_SPI_NEOPIXEL);
+	TSPIDriver spi_dev_1("/dev/spidev1.0", HZ_SPI_NEOPIXEL);
 
 	// our LED strip or ring will have 1 LEDs
-	const unsigned n_pixels = 1;
+	const unsigned n_pixels = 4;
 	TWS2812B arr_pixels[n_pixels];
 
 	for(unsigned i = 0; i < n_pixels; i++){
